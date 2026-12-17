@@ -1,0 +1,35 @@
+{
+  "_version": "1.65.0",
+  "sap.app": {
+    "id": "demo.bookshop",
+    "type": "application",
+    "title": "Bücherkatalog",
+    "applicationVersion": { "version": "1.0.0" },
+    "dataSources": {
+      "catalog": {
+        "uri": "/odata/v4/catalog/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    }
+  },
+  "sap.ui5": {
+    "dependencies": { "libs": { "sap.m": {}, "sap.ui.core": {} } },
+    "rootView": {
+      "viewName": "demo.bookshop.view.Catalog",
+      "type": "XML",
+      "async": true
+    },
+    "models": {
+      "": {
+        "dataSource": "catalog",
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "groupId": "$direct"
+        }
+      }
+    }
+  }
+}

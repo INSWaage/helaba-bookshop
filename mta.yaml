@@ -1,0 +1,68 @@
+_schema-version: '3.3'
+ID: helaba-bookshop
+version: 1.0.0
+
+parameters:
+  route-prefix: helaba-bookshop
+
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - node scripts/stage.mjs
+
+modules:
+  - name: helaba-bookshop-cap
+    type: nodejs
+    path: gen/cap
+    parameters:
+      instances: 1
+      memory: 256M
+      buildpack: nodejs_buildpack
+      routes:
+        - route: ${route-prefix}-api.${default-domain}
+    properties:
+      NODE_ENV: production
+    build-parameters:
+      builder: custom
+      commands: []
+    requires:
+      - name: helaba-bookshop-auth
+    provides:
+      - name: catalog-api
+        properties:
+          url: https://${route-prefix}-api.${default-domain}
+
+  - name: helaba-bookshop-router
+    type: approuter.nodejs
+    path: gen/router
+    parameters:
+      instances: 1
+      memory: 256M
+      buildpack: nodejs_buildpack
+      routes:
+        - route: ${route-prefix}-ui.${default-domain}
+    build-parameters:
+      builder: custom
+      commands: []
+    requires:
+      - name: helaba-bookshop-auth
+      - name: catalog-api
+        group: destinations
+        properties:
+          name: catalog
+          url: ~{url}
+          forwardAuthToken: true
+
+resources:
+  - name: helaba-bookshop-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: ./xs-security.json
+      config:
+        xsappname: ${route-prefix}
+        oauth2-configuration:
+          redirect-uris:
+            - https://${route-prefix}-ui.${default-domain}/login/callback

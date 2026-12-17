@@ -1,0 +1,37 @@
+<mvc:View controllerName="demo.bookshop.controller.Catalog"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" displayBlock="true" height="100%">
+  <Page title="Bücherkatalog">
+    <content>
+      <VBox class="sapUiResponsiveContentPadding">
+        <MessageStrip id="loadError" visible="false" type="Error" showIcon="true"
+          text="Der Katalog konnte nicht geladen werden. Bitte aktualisieren oder erneut anmelden." />
+        <Table id="books" autoPopinMode="true" growing="true" noDataText="Keine Bücher gefunden."
+          items="{path: '/Books', sorter: {path: 'title'}, events: {dataRequested: '.onDataRequested', dataReceived: '.onDataReceived'}}">
+          <headerToolbar>
+            <OverflowToolbar>
+              <SearchField width="16rem" placeholder="Titel suchen" search=".onSearch" />
+              <ToolbarSpacer />
+              <Button icon="sap-icon://refresh" text="Aktualisieren" press=".onRefresh" />
+            </OverflowToolbar>
+          </headerToolbar>
+          <columns>
+            <Column importance="High"><Text text="Titel" /></Column>
+            <Column importance="High"><Text text="Autor" /></Column>
+            <Column hAlign="End"><Text text="Preis" /></Column>
+            <Column hAlign="End"><Text text="Bestand" /></Column>
+          </columns>
+          <items>
+            <ColumnListItem>
+              <cells>
+                <Text text="{title}" />
+                <Text text="{authorName}" />
+                <ObjectNumber number="{price}" unit="EUR" />
+                <ObjectNumber number="{stock}" />
+              </cells>
+            </ColumnListItem>
+          </items>
+        </Table>
+      </VBox>
+    </content>
+  </Page>
+</mvc:View>
